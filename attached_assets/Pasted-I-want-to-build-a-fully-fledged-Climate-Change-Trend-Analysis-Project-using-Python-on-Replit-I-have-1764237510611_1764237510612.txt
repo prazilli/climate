@@ -1,0 +1,48 @@
+I want to build a fully fledged Climate Change Trend Analysis Project using Python on Replit. I have extracted all the necessary CSV files in my Downloads folder. The files I have are:
+
+1. temperature-anomaly.csv  
+2. co2-long-term-concentration.csv  
+3. sea-level.csv  
+4. seawater-ph.csv  
+5. annual-temperature-anomalies.csv  
+6. monthly-temperature-anomalies.csv  
+
+Please generate a complete Python project with the following requirements:
+
+1. **Data Loading**:
+   - Load all CSV files from the Downloads folder using Pandas.
+   - Perform basic data cleaning (handle missing values, convert dates to datetime objects).
+
+2. **Data Analysis**:
+   - Compute summary statistics for each dataset.
+   - Show trends over time:
+     - Global temperature anomaly trends (annual and monthly).
+     - Atmospheric CO2 concentration trends.
+     - Sea level rise trends.
+     - Ocean acidification trends (pH changes).
+   - Correlate CO2 concentration with temperature anomaly and sea level rise.
+
+3. **Visualizations**:
+   - Use Matplotlib, Seaborn, or Plotly for interactive charts.
+   - Line plots for trends over time.
+   - Scatter plots for correlations.
+   - Multi-panel figures to compare different variables.
+
+4. **Dashboard / Output**:
+   - If possible, create a simple interactive dashboard using Plotly Dash or Streamlit.
+   - Include checkboxes or dropdowns to select datasets and visualize trends.
+   - Display key insights/statistics on the dashboard.
+
+5. **File Handling**:
+   - All data should be loaded dynamically from `Downloads/` folder.
+   - Ensure paths are cross-platform compatible.
+
+6. **Code Structure**:
+   - Separate functions for loading data, cleaning data, analyzing data, and plotting.
+   - Include a `main()` function to run all analysis and display charts/dashboard.
+
+7. **Documentation**:
+   - Include docstrings and comments explaining each step.
+   - Summarize trends in Markdown cells if using a Jupyter notebook.
+
+Please generate the complete project structure with Python code files, function implementations, and instructions to run it on Replit.
