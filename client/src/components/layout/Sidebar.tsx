@@ -6,7 +6,8 @@ import {
   Waves, 
   Droplets, 
   LineChart,
-  Database
+  Database,
+  CloudSun
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +17,7 @@ const navItems = [
   { icon: CloudFog, label: "CO2 Concentration", href: "/co2" },
   { icon: Waves, label: "Sea Level", href: "/sea-level" },
   { icon: Droplets, label: "Ocean pH", href: "/ocean-ph" },
+  { icon: CloudSun, label: "Weather Forecast", href: "/weather" },
 ];
 
 export function Sidebar() {

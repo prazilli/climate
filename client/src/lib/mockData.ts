@@ -3,6 +3,7 @@ export interface DataPoint {
   year: number;
   value: number;
   smoothed?: number;
+  isProjection?: boolean;
 }
 
 export const temperatureData: DataPoint[] = Array.from({ length: 144 }, (_, i) => {

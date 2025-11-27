@@ -1,0 +1,55 @@
+I want to build a fully enhanced Climate Change Trend Analysis project. The project should include the following features:
+
+1. **Datasets**:
+   - The following CSV datasets are available:
+       1. temperature-anomaly.csv  
+       2. co2-long-term-concentration.csv  
+       3. sea-level.csv  
+       4. seawater-ph.csv  
+       5. annual-temperature-anomalies.csv  
+       6. monthly-temperature-anomalies.csv  
+   - Load all datasets dynamically and parse the data for analysis.
+   - Perform data cleaning and handle missing or inconsistent values.
+   - Merge datasets based on Year or Date for combined analysis.
+
+2. **Climate Change Analysis & Visualizations**:
+   - Analyze trends for:
+       - Global temperature anomalies (annual and monthly)
+       - CO2 concentration
+       - Sea level rise
+       - Ocean acidification (pH)
+   - Compute correlations between variables (e.g., CO2 vs temperature, CO2 vs sea level).
+   - Display extreme values, anomalies, and growth rates.
+   - Interactive charts showing trends over time with hover tooltips.
+   - Multi-dataset comparison on a single chart.
+   - Color-coded charts to highlight critical or alarming values.
+   - Summary cards for key metrics and insights.
+
+3. **User Interaction**:
+   - Sidebar, dropdowns, or other controls to select datasets, year ranges, or variables to plot.
+   - Checkboxes to toggle datasets on/off on charts.
+   - Collapsible sections for each dataset’s detailed analysis.
+   - Display summary insights dynamically based on selected datasets or ranges.
+
+4. **Weather Forecast Feature**:
+   - Allow users to enter any city name.
+   - Fetch the current weather forecast for the city.
+   - Display temperature, humidity, weather description, and any other relevant information.
+   - Handle invalid city names gracefully with an error message.
+
+5. **Dashboard & UI/UX**:
+   - Clean, responsive layout for desktop and mobile.
+   - Clear headings, labels, and legends for charts.
+   - Dynamic updates when users change selections.
+   - Visually appealing design with charts, summary cards, and collapsible sections.
+
+6. **Advanced Features (Optional)**:
+   - Provide future trend projections for climate variables using simple forecasting or linear regression.
+   - Download charts as images or data summaries as CSV.
+
+7. **Code Requirements**:
+   - Modular design with reusable functions for data loading, cleaning, analysis, visualization, and weather forecast.
+   - Well-commented code and clear instructions for adding new datasets.
+   - All features should work dynamically without manually changing code when data is updated.
+
+Please generate the **complete project code**, including the dashboard, interactive charts, data analysis, summary cards, and the weather forecast feature, ready to run on Replit. The project should be visually appealing, functional, and user-friendly.
