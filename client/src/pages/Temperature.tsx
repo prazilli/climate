@@ -1,0 +1,123 @@
+import { Layout } from "@/components/layout/Layout";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { temperatureData } from "@/lib/mockData";
+import { 
+  ComposedChart, 
+  Line, 
+  Bar, 
+  XAxis, 
+  YAxis, 
+  CartesianGrid, 
+  Tooltip, 
+  ResponsiveContainer,
+  Legend,
+  ReferenceLine
+} from "recharts";
+
+export default function Temperature() {
+  return (
+    <Layout>
+      <div className="mb-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <h1 className="text-3xl font-bold tracking-tight mb-2">Global Temperature Analysis</h1>
+        <p className="text-muted-foreground">Detailed breakdown of land-ocean temperature index anomalies relative to 1951-1980 base period.</p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <Card className="lg:col-span-2 bg-card/50 backdrop-blur-sm border-sidebar-border/50">
+          <CardHeader>
+            <CardTitle>Annual Anomalies & Smoothing</CardTitle>
+            <CardDescription>Combined bar (annual) and Lowess smoothing (trend)</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="h-[400px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <ComposedChart data={temperatureData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+                  <XAxis 
+                    dataKey="year" 
+                    stroke="hsl(var(--muted-foreground))" 
+                    fontSize={12} 
+                    tickLine={false} 
+                    axisLine={false}
+                  />
+                  <YAxis 
+                    stroke="hsl(var(--muted-foreground))" 
+                    fontSize={12} 
+                    tickLine={false} 
+                    axisLine={false}
+                    label={{ value: 'Anomaly (°C)', angle: -90, position: 'insideLeft', fill: 'hsl(var(--muted-foreground))' }}
+                  />
+                  <Tooltip 
+                    contentStyle={{ 
+                      backgroundColor: 'hsl(var(--popover))', 
+                      borderColor: 'hsl(var(--border))',
+                      borderRadius: '8px',
+                      color: 'hsl(var(--popover-foreground))'
+                    }}
+                  />
+                  <ReferenceLine y={0} stroke="hsl(var(--muted-foreground))" />
+                  <Bar dataKey="value" name="Annual Mean" fill="hsl(var(--foreground))" opacity={0.2} barSize={4} />
+                  <Line 
+                    type="monotone" 
+                    dataKey="smoothed" 
+                    name="Lowess Smoothing" 
+                    stroke="hsl(12 76% 61%)" 
+                    strokeWidth={3} 
+                    dot={false} 
+                  />
+                  <Legend />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="space-y-6">
+          <Card className="bg-card/50 backdrop-blur-sm border-sidebar-border/50">
+            <CardHeader>
+              <CardTitle>Key Statistics</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <p className="text-sm text-muted-foreground">Warmest Year on Record</p>
+                <p className="text-2xl font-mono font-bold text-foreground">2023 (+1.18°C)</p>
+              </div>
+              <div>
+                <p className="text-sm text-muted-foreground">Rate of Change (since 1980)</p>
+                <p className="text-2xl font-mono font-bold text-orange-500">+0.18°C / decade</p>
+              </div>
+              <div className="pt-4 border-t border-border">
+                <p className="text-xs text-muted-foreground">
+                  Data source: GISTEMP Team, 2024: GISS Surface Temperature Analysis (GISTEMP), version 4.
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-card/50 backdrop-blur-sm border-sidebar-border/50">
+            <CardHeader>
+              <CardTitle>Monthly Variances</CardTitle>
+              <CardDescription>Seasonal deviation analysis</CardDescription>
+            </CardHeader>
+            <CardContent>
+               {/* Mock heatmap visual */}
+               <div className="grid grid-cols-12 gap-1 h-32">
+                 {Array.from({ length: 48 }).map((_, i) => (
+                   <div 
+                    key={i} 
+                    className="rounded-sm" 
+                    style={{ 
+                      opacity: 0.3 + Math.random() * 0.7,
+                      backgroundColor: Math.random() > 0.5 ? 'hsl(12 76% 61%)' : 'hsl(199 89% 48%)' 
+                    }}
+                   />
+                 ))}
+               </div>
+               <p className="text-xs text-center mt-2 text-muted-foreground">Jan - Dec (Last 4 Years)</p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </Layout>
+  );
+}
