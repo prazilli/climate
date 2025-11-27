@@ -3,7 +3,7 @@ import { Layout } from "@/components/layout/Layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Cloud, Sun, CloudRain, Wind, Droplets, Search, MapPin, AlertTriangle, Key, Loader2 } from "lucide-react";
+import { Cloud, Sun, CloudRain, Wind, Droplets, Search, MapPin, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
 
@@ -23,32 +23,14 @@ interface WeatherData {
 
 export default function Weather() {
   const [city, setCity] = useState("");
-  const [apiKey, setApiKey] = useState("");
+  // The API key is hardcoded as requested by the user for this specific mockup
+  // In a production environment, this should be handled via a backend proxy or environment variable
+  const apiKey = "b1b15e88fa797225412429c1c50c122a1"; 
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
-  useEffect(() => {
-    const storedKey = localStorage.getItem("openweather_api_key");
-    if (storedKey) setApiKey(storedKey);
-  }, []);
-
-  const handleSaveKey = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const key = e.target.value;
-    setApiKey(key);
-    localStorage.setItem("openweather_api_key", key);
-  };
-
   const fetchWeatherData = async (cityName: string) => {
-    if (!apiKey) {
-      toast({
-        title: "API Key Missing",
-        description: "Please enter your OpenWeather API key to fetch real data.",
-        variant: "destructive"
-      });
-      return null;
-    }
-
     try {
       // Fetch Current Weather
       const currentRes = await fetch(
@@ -90,7 +72,7 @@ export default function Weather() {
       console.error(error);
       toast({
         title: "Error Fetching Data",
-        description: "Could not retrieve weather data. Please check the city name and your API key.",
+        description: "Could not retrieve weather data. Please check the city name.",
         variant: "destructive"
       });
       return null;
@@ -134,25 +116,11 @@ export default function Weather() {
         <div className="lg:col-span-1 space-y-6">
           <Card className="bg-card/40 backdrop-blur-md border-sidebar-border/50">
             <CardHeader>
-              <CardTitle>Configuration</CardTitle>
-              <CardDescription>Enter your API Key and City</CardDescription>
+              <CardTitle>Location Search</CardTitle>
+              <CardDescription>Enter a city name to fetch live data</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSearch} className="space-y-4">
-                <div className="space-y-2">
-                  <label className="text-xs font-medium text-muted-foreground ml-1">OpenWeather API Key</label>
-                  <div className="relative">
-                    <Key className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                    <Input 
-                      type="password"
-                      placeholder="Enter API Key" 
-                      className="pl-9 bg-background/50 border-sidebar-border/50"
-                      value={apiKey}
-                      onChange={handleSaveKey}
-                    />
-                  </div>
-                </div>
-
                 <div className="space-y-2">
                   <label className="text-xs font-medium text-muted-foreground ml-1">City Name</label>
                   <div className="relative">
@@ -179,18 +147,6 @@ export default function Weather() {
                   ) : "Get Forecast"}
                 </Button>
               </form>
-
-              <div className="mt-6 p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
-                <div className="flex items-start gap-3">
-                  <AlertTriangle className="h-5 w-5 text-blue-400 shrink-0 mt-0.5" />
-                  <div className="space-y-1">
-                    <p className="text-sm font-medium text-blue-400">API Key Required</p>
-                    <p className="text-xs text-muted-foreground">
-                      Get a free API key from <a href="https://openweathermap.org/api" target="_blank" rel="noreferrer" className="underline hover:text-foreground">openweathermap.org</a>. Your key is stored locally in your browser.
-                    </p>
-                  </div>
-                </div>
-              </div>
             </CardContent>
           </Card>
         </div>
@@ -273,7 +229,7 @@ export default function Weather() {
                 </div>
                 <h3 className="text-lg font-medium mb-2">Ready to Forecast</h3>
                 <p className="text-muted-foreground max-w-xs">
-                  Enter your OpenWeather API Key and a city name to see real-time climate data.
+                  Enter a city name to see real-time climate data.
                 </p>
               </motion.div>
             )}
