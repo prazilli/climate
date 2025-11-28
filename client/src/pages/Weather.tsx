@@ -1,9 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Layout } from "@/components/layout/Layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Cloud, Sun, CloudRain, Wind, Droplets, Search, MapPin, Loader2 } from "lucide-react";
+import { Cloud, Sun, CloudRain, Wind, Droplets, Search, MapPin, Loader2, Thermometer, Calendar } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
 
@@ -91,149 +91,191 @@ export default function Weather() {
     setLoading(false);
   };
 
-  const getWeatherIcon = (condition: string) => {
+  const getWeatherIcon = (condition: string, className = "h-16 w-16") => {
     const c = condition.toLowerCase();
-    if (c.includes("clear") || c.includes("sun")) return <Sun className="h-16 w-16 text-yellow-500" />;
-    if (c.includes("cloud")) return <Cloud className="h-16 w-16 text-gray-400" />;
-    if (c.includes("rain") || c.includes("drizzle")) return <CloudRain className="h-16 w-16 text-blue-400" />;
-    if (c.includes("thunder") || c.includes("storm")) return <Wind className="h-16 w-16 text-slate-600" />;
-    return <Sun className="h-16 w-16 text-orange-400" />;
+    if (c.includes("clear") || c.includes("sun")) return <Sun className={`${className} text-yellow-500`} />;
+    if (c.includes("cloud")) return <Cloud className={`${className} text-gray-400`} />;
+    if (c.includes("rain") || c.includes("drizzle")) return <CloudRain className={`${className} text-blue-400`} />;
+    if (c.includes("thunder") || c.includes("storm")) return <Wind className={`${className} text-slate-600`} />;
+    return <Sun className={`${className} text-orange-400`} />;
   };
 
   return (
     <Layout>
-      <div className="mb-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-        <h1 className="text-3xl font-bold tracking-tight mb-2 bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/70">
-          Local Weather Forecast
-        </h1>
-        <p className="text-muted-foreground">
-          Real-time weather data powered by OpenWeather API. Compare local conditions with global climate trends.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Search Section */}
-        <div className="lg:col-span-1 space-y-6">
-          <Card className="bg-card/40 backdrop-blur-md border-sidebar-border/50">
-            <CardHeader>
-              <CardTitle>Location Search</CardTitle>
-              <CardDescription>Enter a city name to fetch live data</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleSearch} className="space-y-4">
-                <div className="space-y-2">
-                  <label className="text-xs font-medium text-muted-foreground ml-1">City Name</label>
-                  <div className="relative">
-                    <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                    <Input 
-                      placeholder="e.g. London, Tokyo" 
-                      className="pl-9 bg-background/50 border-sidebar-border/50"
-                      value={city}
-                      onChange={(e) => setCity(e.target.value)}
-                    />
-                  </div>
-                </div>
-
-                <Button 
-                  type="submit" 
-                  className="w-full bg-primary hover:bg-primary/90"
-                  disabled={loading}
-                >
-                  {loading ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Fetching...
-                    </>
-                  ) : "Get Forecast"}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
+      <div className="h-full flex flex-col gap-6 max-w-5xl mx-auto w-full">
+        <div className="flex-none animate-in fade-in slide-in-from-top-4 duration-500">
+          <h1 className="text-3xl font-bold tracking-tight mb-2 bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-400">
+            Local Weather Forecast
+          </h1>
+          <p className="text-muted-foreground">
+            Compare local conditions with global climate trends.
+          </p>
         </div>
 
-        {/* Weather Display Section */}
-        <div className="lg:col-span-2">
-          <AnimatePresence mode="wait">
-            {weather ? (
-              <motion.div
-                key="weather-result"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.4 }}
-                className="space-y-6"
-              >
-                {/* Current Weather Card */}
-                <Card className="overflow-hidden border-none shadow-lg relative group">
-                  <div className="absolute inset-0 bg-gradient-to-br from-blue-500/20 to-purple-500/20 z-0 transition-all duration-500 group-hover:scale-105" />
-                  <CardContent className="p-8 relative z-10">
-                    <div className="flex flex-col md:flex-row justify-between items-center gap-8">
-                      <div className="text-center md:text-left space-y-2">
-                        <div className="flex items-center justify-center md:justify-start gap-2 text-muted-foreground">
-                          <MapPin className="h-4 w-4" />
-                          <span className="text-lg">{weather.city}</span>
-                        </div>
-                        <h2 className="text-6xl font-bold tracking-tighter text-foreground">
-                          {Math.round(weather.temp)}°
-                        </h2>
-                        <p className="text-xl font-medium text-primary capitalize">{weather.condition}</p>
-                      </div>
-                      
-                      <div className="flex flex-col items-center scale-110">
-                         {getWeatherIcon(weather.condition)}
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-4 w-full md:w-auto">
-                        <div className="p-4 rounded-2xl bg-background/40 backdrop-blur-md border border-white/10">
-                          <div className="flex items-center gap-2 mb-1 text-muted-foreground">
-                            <Droplets className="h-4 w-4" />
-                            <span className="text-xs font-medium">HUMIDITY</span>
-                          </div>
-                          <p className="text-xl font-bold">{weather.humidity}%</p>
-                        </div>
-                        <div className="p-4 rounded-2xl bg-background/40 backdrop-blur-md border border-white/10">
-                          <div className="flex items-center gap-2 mb-1 text-muted-foreground">
-                            <Wind className="h-4 w-4" />
-                            <span className="text-xs font-medium">WIND</span>
-                          </div>
-                          <p className="text-xl font-bold">{weather.windSpeed} km/h</p>
-                        </div>
-                      </div>
+        <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-0">
+          {/* Search Section - Compact Sidebar */}
+          <div className="lg:col-span-4 space-y-6">
+            <Card className="bg-card/40 backdrop-blur-md border-sidebar-border/50 shadow-lg overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent pointer-events-none" />
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Search className="h-4 w-4 text-primary" />
+                  Location Search
+                </CardTitle>
+                <CardDescription>Find your city</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleSearch} className="space-y-4">
+                  <div className="space-y-2">
+                    <div className="relative group">
+                      <MapPin className="absolute left-3 top-3 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                      <Input 
+                        placeholder="e.g. London, Tokyo" 
+                        className="pl-9 bg-background/50 border-sidebar-border/50 focus:ring-primary/20 transition-all"
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                      />
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
 
-                {/* Forecast Grid */}
-                <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-                  {weather.forecast.map((day, i) => (
-                    <Card key={i} className="bg-card/30 border-sidebar-border/50 text-center p-4 hover:bg-card/50 transition-colors">
-                      <p className="text-sm font-medium text-muted-foreground mb-2">{day.day}</p>
-                      <div className="flex justify-center mb-2">
-                        {getWeatherIcon(day.condition)}
+                  <Button 
+                    type="submit" 
+                    className="w-full bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all active:scale-95"
+                    disabled={loading}
+                  >
+                    {loading ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Scanning...
+                      </>
+                    ) : "Get Forecast"}
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+            
+            {/* Quick Info or Tips could go here */}
+            <div className="bg-primary/5 rounded-xl p-4 border border-primary/10">
+              <h4 className="font-medium text-primary text-sm mb-2 flex items-center gap-2">
+                <Thermometer className="h-4 w-4" />
+                Did you know?
+              </h4>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Local weather patterns are increasingly affected by global climate shifts. Monitor extreme deviations from seasonal norms.
+              </p>
+            </div>
+          </div>
+
+          {/* Weather Display Section */}
+          <div className="lg:col-span-8 flex flex-col min-h-0">
+            <AnimatePresence mode="wait">
+              {weather ? (
+                <motion.div
+                  key="weather-result"
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -20 }}
+                  transition={{ duration: 0.4, type: "spring" }}
+                  className="space-y-6 h-full flex flex-col"
+                >
+                  {/* Current Weather Card - Hero */}
+                  <Card className="flex-none overflow-hidden border-none shadow-2xl relative group bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-xl">
+                    <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-purple-500/10 z-0 transition-all duration-500 group-hover:opacity-70" />
+                    <div className="absolute -right-10 -top-10 h-64 w-64 bg-primary/20 rounded-full blur-3xl group-hover:bg-primary/30 transition-all duration-700" />
+                    
+                    <CardContent className="p-8 relative z-10">
+                      <div className="flex flex-col md:flex-row justify-between items-center gap-8">
+                        <div className="text-center md:text-left space-y-1">
+                          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-sm font-medium text-muted-foreground mb-2 backdrop-blur-sm">
+                            <MapPin className="h-3.5 w-3.5 text-primary" />
+                            {weather.city}
+                          </div>
+                          <div className="flex items-start gap-2 justify-center md:justify-start">
+                            <h2 className="text-7xl font-bold tracking-tighter text-foreground bg-clip-text text-transparent bg-gradient-to-b from-foreground to-foreground/60">
+                              {Math.round(weather.temp)}°
+                            </h2>
+                          </div>
+                          <p className="text-xl font-medium text-primary capitalize flex items-center gap-2 justify-center md:justify-start">
+                            {weather.condition}
+                          </p>
+                        </div>
+                        
+                        <div className="flex flex-col items-center scale-125 drop-shadow-2xl animate-in zoom-in duration-700">
+                           {getWeatherIcon(weather.condition, "h-24 w-24")}
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3 w-full md:w-auto">
+                          <div className="p-4 rounded-2xl bg-background/30 backdrop-blur-md border border-white/10 hover:bg-background/40 transition-colors">
+                            <div className="flex items-center gap-2 mb-1 text-muted-foreground">
+                              <Droplets className="h-4 w-4 text-blue-400" />
+                              <span className="text-[10px] font-bold tracking-wider uppercase">Humidity</span>
+                            </div>
+                            <p className="text-2xl font-bold">{weather.humidity}%</p>
+                          </div>
+                          <div className="p-4 rounded-2xl bg-background/30 backdrop-blur-md border border-white/10 hover:bg-background/40 transition-colors">
+                            <div className="flex items-center gap-2 mb-1 text-muted-foreground">
+                              <Wind className="h-4 w-4 text-slate-400" />
+                              <span className="text-[10px] font-bold tracking-wider uppercase">Wind</span>
+                            </div>
+                            <p className="text-2xl font-bold">{weather.windSpeed} <span className="text-sm font-normal text-muted-foreground">km/h</span></p>
+                          </div>
+                        </div>
                       </div>
-                      <p className="font-bold">{Math.round(day.temp)}°</p>
-                      <p className="text-xs text-muted-foreground mt-1 truncate">{day.condition}</p>
-                    </Card>
-                  ))}
-                </div>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="empty-state"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="h-full flex flex-col items-center justify-center min-h-[300px] text-center p-8 border-2 border-dashed border-sidebar-border/50 rounded-xl"
-              >
-                <div className="h-16 w-16 rounded-full bg-sidebar-accent/50 flex items-center justify-center mb-4">
-                  <Cloud className="h-8 w-8 text-muted-foreground" />
-                </div>
-                <h3 className="text-lg font-medium mb-2">Ready to Forecast</h3>
-                <p className="text-muted-foreground max-w-xs">
-                  Enter a city name to see real-time climate data.
-                </p>
-              </motion.div>
-            )}
-          </AnimatePresence>
+                    </CardContent>
+                  </Card>
+
+                  {/* Forecast Section */}
+                  <div className="flex-1 min-h-0 flex flex-col">
+                    <div className="flex items-center gap-2 mb-4 text-muted-foreground">
+                      <Calendar className="h-4 w-4" />
+                      <h3 className="text-sm font-medium">5-Day Outlook</h3>
+                    </div>
+                    <div className="grid grid-cols-5 gap-3 h-full">
+                      {weather.forecast.map((day, i) => (
+                        <motion.div
+                          key={i}
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: i * 0.1 }}
+                        >
+                          <Card className="h-full flex flex-col items-center justify-between p-4 bg-card/30 border-sidebar-border/50 hover:bg-card/50 hover:border-primary/30 transition-all cursor-default group">
+                            <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{day.day}</p>
+                            <div className="my-2 transform group-hover:scale-110 transition-transform duration-300">
+                              {getWeatherIcon(day.condition, "h-8 w-8")}
+                            </div>
+                            <div className="text-center">
+                              <p className="font-bold text-lg">{Math.round(day.temp)}°</p>
+                              <p className="text-[10px] text-muted-foreground capitalize opacity-0 group-hover:opacity-100 transition-opacity -mt-1 absolute bottom-2 left-0 right-0">{day.condition}</p>
+                            </div>
+                          </Card>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </div>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="empty-state"
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="h-full flex flex-col items-center justify-center text-center p-8 border-2 border-dashed border-sidebar-border/30 rounded-3xl bg-card/10"
+                >
+                  <div className="h-24 w-24 rounded-full bg-primary/5 flex items-center justify-center mb-6 animate-pulse">
+                    <Cloud className="h-12 w-12 text-primary/40" />
+                  </div>
+                  <h3 className="text-2xl font-bold mb-2">Ready to Forecast</h3>
+                  <p className="text-muted-foreground max-w-xs mx-auto mb-8">
+                    Enter a city name to verify local weather conditions against global models.
+                  </p>
+                  <div className="flex gap-2 text-xs text-muted-foreground">
+                    <span className="px-2 py-1 rounded-md bg-secondary/50">Tokyo</span>
+                    <span className="px-2 py-1 rounded-md bg-secondary/50">New York</span>
+                    <span className="px-2 py-1 rounded-md bg-secondary/50">London</span>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
       </div>
     </Layout>

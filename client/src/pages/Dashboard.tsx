@@ -122,15 +122,6 @@ export default function Dashboard() {
               Real-time analysis of key climate indicators.
             </p>
           </div>
-          <div className="flex gap-3 animate-in fade-in slide-in-from-right-4 duration-700">
-            <button 
-              onClick={handleDownload}
-              className="group flex items-center gap-2 px-3 py-1.5 bg-primary text-primary-foreground rounded-md text-xs font-medium hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 hover:shadow-primary/40 active:scale-95"
-            >
-              <Download size={14} className="transition-transform group-hover:-translate-y-0.5" />
-              Download Report
-            </button>
-          </div>
         </div>
 
         {/* Key Metrics Grid - Compact */}
