@@ -21,8 +21,8 @@ export function Layout({ children }: LayoutProps) {
       
       <div className="relative z-10 flex w-full h-screen">
         <Sidebar />
-        <main className="flex-1 overflow-x-hidden overflow-y-auto">
-          <div className="container mx-auto p-6 max-w-7xl animate-in fade-in slide-in-from-bottom-4 duration-700">
+        <main className="flex-1 overflow-hidden flex flex-col">
+          <div className="container mx-auto p-4 h-full flex flex-col max-w-full animate-in fade-in slide-in-from-bottom-4 duration-700">
             {children}
           </div>
         </main>
