@@ -3,7 +3,7 @@ import { Layout } from "@/components/layout/Layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Cloud, Sun, CloudRain, Wind, Droplets, Search, MapPin, Loader2, Thermometer, Calendar } from "lucide-react";
+import { Cloud, Sun, CloudRain, Wind, Droplets, Search, MapPin, Loader2, Thermometer, Calendar, Snowflake } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
 
@@ -20,6 +20,126 @@ interface WeatherData {
     condition: string;
   }>;
 }
+
+// --- Background Animation Components ---
+
+const RainyBackground = () => {
+  // Create an array of droplets
+  const droplets = Array.from({ length: 100 });
+  
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+      {droplets.map((_, i) => (
+        <motion.div
+          key={i}
+          initial={{ y: -20, x: Math.random() * window.innerWidth, opacity: 0 }}
+          animate={{ 
+            y: window.innerHeight + 20, 
+            opacity: [0, 1, 0]
+          }}
+          transition={{ 
+            duration: 0.5 + Math.random() * 0.5, 
+            repeat: Infinity, 
+            delay: Math.random() * 2,
+            ease: "linear"
+          }}
+          className="absolute top-0 w-[1px] h-[15px] bg-blue-400/50"
+          style={{ left: `${Math.random() * 100}%` }}
+        />
+      ))}
+    </div>
+  );
+};
+
+const CloudyBackground = () => {
+  const clouds = Array.from({ length: 5 });
+  
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+      {clouds.map((_, i) => (
+        <motion.div
+          key={i}
+          initial={{ x: -200, y: Math.random() * 300, opacity: 0 }}
+          animate={{ 
+            x: window.innerWidth + 200,
+            opacity: [0, 0.2, 0.2, 0]
+          }}
+          transition={{ 
+            duration: 20 + Math.random() * 20, 
+            repeat: Infinity, 
+            delay: Math.random() * 10,
+            ease: "linear"
+          }}
+          className="absolute"
+        >
+          <Cloud size={100 + Math.random() * 100} className="text-gray-400/20 blur-md" />
+        </motion.div>
+      ))}
+    </div>
+  );
+};
+
+const SunnyBackground = () => {
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+      <motion.div
+        animate={{ rotate: 360 }}
+        transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
+        className="absolute -top-20 -right-20"
+      >
+        <Sun size={300} className="text-yellow-500/10 blur-2xl" />
+      </motion.div>
+      <motion.div
+        animate={{ scale: [1, 1.1, 1], opacity: [0.1, 0.2, 0.1] }}
+        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute top-20 right-20 w-40 h-40 bg-yellow-400/20 rounded-full blur-3xl"
+      />
+    </div>
+  );
+};
+
+const SnowyBackground = () => {
+  const snowflakes = Array.from({ length: 50 });
+  
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+      {snowflakes.map((_, i) => (
+        <motion.div
+          key={i}
+          initial={{ y: -20, x: Math.random() * window.innerWidth, opacity: 0, rotate: 0 }}
+          animate={{ 
+            y: window.innerHeight + 20, 
+            x: Math.random() * window.innerWidth + (Math.random() - 0.5) * 100,
+            opacity: [0, 0.8, 0],
+            rotate: 360
+          }}
+          transition={{ 
+            duration: 5 + Math.random() * 5, 
+            repeat: Infinity, 
+            delay: Math.random() * 5,
+            ease: "linear"
+          }}
+          className="absolute top-0"
+        >
+          <Snowflake size={10 + Math.random() * 10} className="text-white/40" />
+        </motion.div>
+      ))}
+    </div>
+  );
+};
+
+const WeatherBackground = ({ condition }: { condition: string }) => {
+  const c = condition.toLowerCase();
+  
+  if (c.includes("rain") || c.includes("drizzle")) return <RainyBackground />;
+  if (c.includes("cloud")) return <CloudyBackground />;
+  if (c.includes("clear") || c.includes("sun")) return <SunnyBackground />;
+  if (c.includes("snow")) return <SnowyBackground />;
+  
+  // Default or fallthrough
+  return null;
+};
+
 
 export default function Weather() {
   const [city, setCity] = useState("");
@@ -102,7 +222,8 @@ export default function Weather() {
 
   return (
     <Layout>
-      <div className="h-full flex flex-col gap-6 max-w-5xl mx-auto w-full">
+      {weather && <WeatherBackground condition={weather.condition} />}
+      <div className="h-full flex flex-col gap-6 max-w-5xl mx-auto w-full relative z-10">
         <div className="flex-none animate-in fade-in slide-in-from-top-4 duration-500">
           <h1 className="text-3xl font-bold tracking-tight mb-2 bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-400">
             Local Weather Forecast
