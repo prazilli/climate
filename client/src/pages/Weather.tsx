@@ -29,22 +29,32 @@ const RainyBackground = () => {
   
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+      <style>
+        {`
+          @keyframes fall {
+            0% { transform: translateY(-20px); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: translateY(100vh); opacity: 0; }
+          }
+          .rain-droplet {
+            position: absolute;
+            top: -20px;
+            width: 1px;
+            height: 15px;
+            background: rgba(96, 165, 250, 0.5);
+            animation: fall linear infinite;
+          }
+        `}
+      </style>
       {droplets.map((_, i) => (
-        <motion.div
+        <div
           key={i}
-          initial={{ y: -20, x: Math.random() * window.innerWidth, opacity: 0 }}
-          animate={{ 
-            y: window.innerHeight + 20, 
-            opacity: [0, 1, 0]
+          className="rain-droplet"
+          style={{ 
+            left: `${Math.random() * 100}%`,
+            animationDuration: `${0.5 + Math.random() * 0.5}s`,
+            animationDelay: `${Math.random() * 2}s`
           }}
-          transition={{ 
-            duration: 0.5 + Math.random() * 0.5, 
-            repeat: Infinity, 
-            delay: Math.random() * 2,
-            ease: "linear"
-          }}
-          className="absolute top-0 w-[1px] h-[15px] bg-blue-400/50"
-          style={{ left: `${Math.random() * 100}%` }}
         />
       ))}
     </div>
@@ -128,7 +138,7 @@ const SnowyBackground = () => {
   );
 };
 
-const WeatherBackground = ({ condition, temp }: { condition: string, temp: number }) => {
+const WeatherBackground = ({ condition, temp, humidity }: { condition: string, temp: number, humidity: number }) => {
   const c = condition.toLowerCase();
   
   // Condition-based Logic with Temperature Overrides
@@ -139,8 +149,8 @@ const WeatherBackground = ({ condition, temp }: { condition: string, temp: numbe
     return <SnowyBackground />;
   }
 
-  // Rain: Rain condition (unless it was converted to snow above)
-  if (isPrecipitating) {
+  // Rain: Rain condition OR High Humidity (>70%)
+  if (isPrecipitating || humidity > 70) {
     return <RainyBackground />;
   }
 
@@ -154,18 +164,30 @@ const WeatherBackground = ({ condition, temp }: { condition: string, temp: numbe
     return <SunnyBackground />;
   }
   
-  // "Cold" but Clear/Dry fallback: If it's just very cold but no specific condition matched above (or matched generic), 
-  // we might still want a "Cold" vibe. 
-  // However, the user asked for specific conditions: "if temperature is below some range... it must be cold".
-  // Since we don't have a "ColdBackground" specifically, we can reuse Snowy for extreme cold or just let the default handle it.
-  // Let's stick to the visual indicators requested:
-  // "rain -> droplets", "sunny -> sun", "cloudy -> clouds"
-  // "below range -> cold": We handled the "Cold + Rain = Snow" case. 
-  // If it's just cold and clear, SunnyBackground is still appropriate (winter sun).
-  
   return null;
 };
 
+const TemperatureLabel = ({ temp }: { temp: number }) => {
+  let label = "";
+  let colorClass = "";
+
+  if (temp < 18) {
+    label = "Cold Weather";
+    colorClass = "bg-blue-500/10 text-blue-500 border-blue-500/20";
+  } else if (temp >= 18 && temp <= 30) {
+    label = "Moderate Weather";
+    colorClass = "bg-green-500/10 text-green-500 border-green-500/20";
+  } else {
+    label = "Hot Weather";
+    colorClass = "bg-orange-500/10 text-orange-500 border-orange-500/20";
+  }
+
+  return (
+    <div className={`inline-flex items-center px-3 py-1 rounded-full border text-sm font-medium ${colorClass}`}>
+      {label}
+    </div>
+  );
+};
 
 export default function Weather() {
   const [city, setCity] = useState("");
@@ -248,7 +270,7 @@ export default function Weather() {
 
   return (
     <Layout>
-      {weather && <WeatherBackground condition={weather.condition} temp={weather.temp} />}
+      {weather && <WeatherBackground condition={weather.condition} temp={weather.temp} humidity={weather.humidity} />}
       <div className="h-full flex flex-col gap-6 max-w-5xl mx-auto w-full relative z-10">
         <div className="flex-none animate-in fade-in slide-in-from-top-4 duration-500">
           <h1 className="text-3xl font-bold tracking-tight mb-2 bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-400">
@@ -342,9 +364,12 @@ export default function Weather() {
                               {Math.round(weather.temp)}°
                             </h2>
                           </div>
-                          <p className="text-xl font-medium text-primary capitalize flex items-center gap-2 justify-center md:justify-start">
-                            {weather.condition}
-                          </p>
+                          <div className="flex flex-col gap-2 items-center md:items-start">
+                            <p className="text-xl font-medium text-primary capitalize flex items-center gap-2 justify-center md:justify-start">
+                              {weather.condition}
+                            </p>
+                            <TemperatureLabel temp={weather.temp} />
+                          </div>
                         </div>
                         
                         <div className="flex flex-col items-center scale-125 drop-shadow-2xl animate-in zoom-in duration-700">
