@@ -128,15 +128,41 @@ const SnowyBackground = () => {
   );
 };
 
-const WeatherBackground = ({ condition }: { condition: string }) => {
+const WeatherBackground = ({ condition, temp }: { condition: string, temp: number }) => {
   const c = condition.toLowerCase();
   
-  if (c.includes("rain") || c.includes("drizzle")) return <RainyBackground />;
-  if (c.includes("cloud")) return <CloudyBackground />;
-  if (c.includes("clear") || c.includes("sun")) return <SunnyBackground />;
-  if (c.includes("snow")) return <SnowyBackground />;
+  // Condition-based Logic with Temperature Overrides
   
-  // Default or fallthrough
+  // Snow: Explicit snow condition OR (freezing temp AND precipitation)
+  const isPrecipitating = c.includes("rain") || c.includes("drizzle") || c.includes("storm");
+  if (c.includes("snow") || (temp <= 0 && isPrecipitating)) {
+    return <SnowyBackground />;
+  }
+
+  // Rain: Rain condition (unless it was converted to snow above)
+  if (isPrecipitating) {
+    return <RainyBackground />;
+  }
+
+  // Clouds: Explicit cloud condition
+  if (c.includes("cloud") || c.includes("overcast") || c.includes("mist") || c.includes("fog")) {
+    return <CloudyBackground />;
+  }
+
+  // Sun/Clear: Explicit clear/sun condition
+  if (c.includes("clear") || c.includes("sun")) {
+    return <SunnyBackground />;
+  }
+  
+  // "Cold" but Clear/Dry fallback: If it's just very cold but no specific condition matched above (or matched generic), 
+  // we might still want a "Cold" vibe. 
+  // However, the user asked for specific conditions: "if temperature is below some range... it must be cold".
+  // Since we don't have a "ColdBackground" specifically, we can reuse Snowy for extreme cold or just let the default handle it.
+  // Let's stick to the visual indicators requested:
+  // "rain -> droplets", "sunny -> sun", "cloudy -> clouds"
+  // "below range -> cold": We handled the "Cold + Rain = Snow" case. 
+  // If it's just cold and clear, SunnyBackground is still appropriate (winter sun).
+  
   return null;
 };
 
@@ -222,7 +248,7 @@ export default function Weather() {
 
   return (
     <Layout>
-      {weather && <WeatherBackground condition={weather.condition} />}
+      {weather && <WeatherBackground condition={weather.condition} temp={weather.temp} />}
       <div className="h-full flex flex-col gap-6 max-w-5xl mx-auto w-full relative z-10">
         <div className="flex-none animate-in fade-in slide-in-from-top-4 duration-500">
           <h1 className="text-3xl font-bold tracking-tight mb-2 bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-400">
